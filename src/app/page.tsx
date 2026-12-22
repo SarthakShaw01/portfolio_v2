@@ -6,6 +6,7 @@ import { PROJECTS } from "@/data/projects";
 import { HomeHero } from "@/components/home/HomeHero";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { AttendiqCountdownCard } from "@/components/projects/AttendiqCountdownCard";
+import { SwiftCraftCard } from "@/components/projects/SwiftCraftCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   Reveal,
@@ -73,8 +74,11 @@ export default function HomePage() {
                 <ProjectCard project={project} index={index} />
               </StaggerItem>
             ))}
-            <StaggerItem>
+            <StaggerItem className="md:col-span-2">
               <AttendiqCountdownCard />
+            </StaggerItem>
+            <StaggerItem className="md:col-span-2">
+              <SwiftCraftCard />
             </StaggerItem>
           </StaggerContainer>
         </div>

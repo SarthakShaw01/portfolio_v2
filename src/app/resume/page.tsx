@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PROFILE } from "@/data/profile";
-import { PROJECTS } from "@/data/projects";
+import { PROJECTS, SWIFTCRAFT_VENTURE } from "@/data/projects";
 import { VERIFIED_SKILLS } from "@/data/skills";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import { PageEnter, Reveal } from "@/components/motion/MotionPrimitives";
@@ -262,6 +262,38 @@ export default function ResumePage() {
                     <p className="mt-1 font-mono text-[11px] text-neutral-600">
                       Planned Stack: Flutter · Dart · Python · REST API
                     </p>
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-semibold text-neutral-950">
+                        {SWIFTCRAFT_VENTURE.name} — Local Business Digital
+                        Solutions
+                      </p>
+                      <span className="font-mono text-[11px] font-semibold text-neutral-600">
+                        SIDE VENTURE
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-700 sm:text-sm">
+                      {SWIFTCRAFT_VENTURE.tagline}
+                    </p>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-neutral-600">
+                      <a
+                        href={SWIFTCRAFT_VENTURE.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+                      >
+                        swiftcraftstudios.in
+                      </a>
+                      <a
+                        href={SWIFTCRAFT_VENTURE.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+                      >
+                        github.com/SarthakShaw01/swiftcraft-showcase
+                      </a>
+                    </div>
                   </div>
                 </div>
               </section>

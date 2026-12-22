@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Code2, Cpu, Info } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Cpu, Info, Store } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { SwiftCraftCard } from "@/components/projects/SwiftCraftCard";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import {
   PageEnter,
@@ -24,7 +25,7 @@ const HANDS_ON_TRACKS = [
     title: "Personal Software & Automation Development",
     period: "Ongoing",
     description:
-      "Architecting and prototyping personal applications—including NEXA (personal AI assistant) and WhatsApp AI Automation for salon workflows—to practice backend design, API integration, and real-world problem framing.",
+      "Architecting and prototyping personal applications—including NEXA (personal AI assistant) and my Vibe Coded Portfolio Website—to practice backend design, API integration, and frontend motion engineering.",
     highlights: [
       "Breaking down end-to-end user problems into modular technical components.",
       "Writing Python services and experimenting with FastAPI and OpenAI API integration.",
@@ -134,6 +135,16 @@ export default function ExperiencePage() {
               );
             })}
           </StaggerContainer>
+
+          <Reveal y={14}>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#C5F467] uppercase">
+                <Store className="h-4 w-4" aria-hidden="true" />
+                <span>Side Initiative</span>
+              </div>
+              <SwiftCraftCard />
+            </div>
+          </Reveal>
 
           <Reveal y={14}>
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#282D2B] bg-[#101214] p-6">

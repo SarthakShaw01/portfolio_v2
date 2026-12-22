@@ -84,7 +84,7 @@ export function AttendiqCountdownCard() {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono text-xs tracking-[0.16em] text-[#969B99] uppercase">
-              04 / {ATTENDIQ.category}
+              03 / {ATTENDIQ.category}
             </span>
 
             {parts.isRevealed ? (

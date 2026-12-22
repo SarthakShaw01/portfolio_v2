@@ -119,9 +119,9 @@ const ACADEMIC_HIGHLIGHTS = [
   },
   {
     category: "Active Personal Engineering",
-    title: "NEXA & WhatsApp AI Automation",
+    title: "NEXA & Vibe Coded Portfolio Website",
     detail:
-      "Applying classroom programming and system design concepts to ongoing AI assistant and business workflow builds.",
+      "Applying classroom programming and system design concepts to my live portfolio architecture and ongoing AI assistant builds.",
     href: "/projects",
     linkLabel: "Explore Projects",
     icon: FolderGit2,

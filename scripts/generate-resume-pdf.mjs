@@ -305,16 +305,36 @@ bullet(
 );
 doc.moveDown(0.18);
 
-projectHeader("WhatsApp AI Automation — Salon", "IN DEVELOPMENT");
-bullet(
-  "Ongoing business automation project exploring AI-assisted customer inquiry handling and salon scheduling workflows on WhatsApp."
-);
-doc.moveDown(0.18);
-
 projectHeader("ATTENDIQ — Academic Attendance & Productivity System", "UPCOMING · 8 MAR 2027");
 bullet(
   "Planned 7-phase Android mobile application to digitize academic attendance tracking and analytics (Flutter, Dart, Python, REST API)."
 );
+doc.moveDown(0.18);
+
+projectHeader("SwiftCraft Studios — Local Shop Digital Solutions", "SIDE VENTURE");
+const scY = doc.y;
+doc.font("Helvetica").fontSize(8.8).fillColor(MUTED).text("•", doc.page.margins.left + 6, scY);
+doc
+  .font("Helvetica")
+  .fontSize(8.8)
+  .fillColor(MUTED)
+  .text(
+    "Occasional side-hustle helping local shops go online via websites and workflow automations.  ",
+    doc.page.margins.left + 15,
+    scY,
+    { width: contentWidth - 15, continued: true }
+  )
+  .fillColor(LINK)
+  .text("swiftcraftstudios.in", {
+    link: "https://www.swiftcraftstudios.in/",
+    continued: true,
+  })
+  .fillColor(MUTED)
+  .text("  |  ", { continued: true })
+  .fillColor(LINK)
+  .text("github.com/SarthakShaw01/swiftcraft-showcase", {
+    link: "https://github.com/SarthakShaw01/swiftcraft-showcase",
+  });
 
 // Independent Engineering & Learning
 sectionHeading("Hands-On Learning & Engineering Practice");

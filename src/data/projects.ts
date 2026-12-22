@@ -7,7 +7,7 @@ export interface ProjectTechnology {
 }
 
 export interface ProjectItem {
-  slug: "nexa" | "whatsapp-automation" | "portfolio-v2";
+  slug: "nexa" | "portfolio-v2";
   href: string;
   title: string;
   shortTitle: string;
@@ -31,6 +31,17 @@ export interface ProjectItem {
   liveDemoUrl: string | null;
   screenshotsNote: string;
 }
+
+export const SWIFTCRAFT_VENTURE = {
+  name: "SwiftCraft Studios",
+  badge: "SIDE VENTURE · OCCASIONAL",
+  category: "Local Business Digitalization",
+  tagline:
+    "An occasional side-hustle initiative helping local shops go online through practical websites and custom workflow automations.",
+  websiteUrl: "https://www.swiftcraftstudios.in/",
+  githubUrl: "https://github.com/SarthakShaw01/swiftcraft-showcase",
+  offerings: ["Shop Websites", "Business Automations", "Online Presence"],
+} as const;
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -124,61 +135,6 @@ export const PROJECTS: ProjectItem[] = [
       "System architecture diagrams and live interface screenshots will be published once the core modules reach their first stable milestone.",
   },
   {
-    slug: "whatsapp-automation",
-    href: "/projects/whatsapp-automation",
-    title: "WhatsApp AI Automation — Salon",
-    shortTitle: "WhatsApp AI Automation",
-    status: "IN DEVELOPMENT",
-    category: "Business Workflow Automation",
-    tagline:
-      "An ongoing business automation project exploring AI-assisted customer interactions and salon workflow automation through WhatsApp.",
-    summary:
-      "A practical automation project focused on helping local salon operations respond promptly to customer inquiries and streamline appointment-related communication directly inside WhatsApp.",
-    problemStatement:
-      "Small service businesses such as salons frequently handle repetitive customer messages—service availability, pricing questions, and booking coordination—manually on WhatsApp, leading to delayed replies during busy hours.",
-    objective:
-      "Explore and build an automated, conversational WhatsApp workflow that assists with common customer queries and reduces manual scheduling friction while keeping responses accurate and natural.",
-    architectureOverview:
-      "The system is being designed around clear message intake, intent handling, and structured business rule validation before any live salon deployment.",
-    architectureNodes: [
-      {
-        label: "Customer Messaging Channel",
-        detail: "Incoming customer inquiries originating from WhatsApp.",
-      },
-      {
-        label: "Automation & AI Layer",
-        detail: "Intent understanding and response drafting aligned with salon service rules.",
-      },
-      {
-        label: "Workflow State (In Progress)",
-        detail: "Structured handling for service inquiries and appointment coordination.",
-      },
-    ],
-    technologies: [],
-    implementedFeatures: [
-      "Domain workflow mapping for typical salon customer inquiries and booking conversations.",
-      "Ongoing exploration of AI-assisted message handling and conversation flow design.",
-      "Detailed technology stack and integration modules will be documented as each component is verified and implemented.",
-    ],
-    contribution: [
-      "Independently scoping the salon business problem, mapping conversation flows, and prototyping automation concepts.",
-      "Applying CSBS (Computer Science & Business Systems) principles to connect software automation with real small-business operations.",
-    ],
-    challenges: [
-      "Preventing ambiguous or inaccurate replies when customers phrase service requests casually across mixed languages or short texts.",
-      "Designing safe handoff boundaries between automated replies and human staff confirmation.",
-    ],
-    futurePlans: [
-      "Finalize and document the verified backend stack and messaging integration once implementation stabilizes.",
-      "Add structured appointment slot verification and fallback escalation to salon staff.",
-      "Publish sanitized demo captures and architecture notes after end-to-end testing.",
-    ],
-    repositoryUrl: null,
-    liveDemoUrl: null,
-    screenshotsNote:
-      "Workflow captures and conversation previews are withheld while the core messaging integration is still under active development.",
-  },
-  {
     slug: "portfolio-v2",
     href: "/projects/portfolio-v2",
     title: "Vibe Coded Portfolio Website",
@@ -199,7 +155,7 @@ export const PROJECTS: ProjectItem[] = [
       {
         label: "Multi-Route App Shell",
         detail:
-          "12 dedicated routes with persistent header/footer chrome, mobile drawer navigation, and per-page SEO metadata.",
+          "Dedicated routes with persistent header/footer chrome, mobile drawer navigation, and per-page SEO metadata.",
       },
       {
         label: "Motion & Audio Layer",
@@ -250,10 +206,10 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     implementedFeatures: [
-      "12 independent routes including Home, About, Skills, Projects, Education, Experience, Achievements, Resume, and Contact.",
+      "Independent routes including Home, About, Skills, Projects, Education, Experience, Achievements, Resume, and Contact.",
       "Scroll-reactive 3-row infinite technology marquee with scroll-velocity reversal.",
       "Scroll-driven Obsidian Education timeline and scheduled auto-reveal countdown for ATTENDIQ.",
-      "Canvas cursor/touch particle trail, concentric pond click ripples, Web Audio ambient synth + SFX, and single-page ATS PDF resume.",
+      "Canvas cursor/touch particle trail, concentric click ripples, Web Audio ambient synth + UI SFX, and single-page ATS PDF resume.",
     ],
     contribution: [
       "Directed the creative vision, information architecture, content verification, and iterative AI-assisted ('vibe coding') development workflow.",
@@ -264,7 +220,7 @@ export const PROJECTS: ProjectItem[] = [
       "Maintaining strict content accuracy—displaying only verified education, skills, and genuine in-development project statuses.",
     ],
     futurePlans: [
-      "Continue updating project case studies with live repositories and screenshots as NEXA, WhatsApp AI Automation, and ATTENDIQ reach stable milestones.",
+      "Continue updating project case studies with live repositories and screenshots as NEXA and ATTENDIQ reach stable milestones.",
       "Add verified certifications, workshop records, and competitive programming milestones as earned.",
     ],
     repositoryUrl: "https://github.com/SarthakShaw01/portfolio_v2",
