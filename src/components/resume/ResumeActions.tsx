@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, ExternalLink, Printer } from "lucide-react";
+import { emitSoundEvent } from "@/lib/soundEffects";
 
 export function ResumeActions() {
   return (
@@ -26,7 +27,10 @@ export function ResumeActions() {
 
       <button
         type="button"
-        onClick={() => window.print()}
+        onClick={() => {
+          emitSoundEvent("file");
+          window.print();
+        }}
         className="inline-flex items-center gap-2 rounded-sm border border-[#282D2B] bg-[#101214] px-4 py-2.5 text-sm font-medium text-[#969B99] transition-colors hover:border-[#C5F467] hover:text-[#F4F5F3]"
       >
         <Printer className="h-4 w-4" aria-hidden="true" />

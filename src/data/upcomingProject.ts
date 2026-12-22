@@ -1,7 +1,8 @@
-// Reveal / development kickoff timestamp: 8 March 2027, 00:00:00 IST (+05:30)
-export const ATTENDIQ_REVEAL_ISO = "2027-03-08T00:00:00+05:30";
+// Reveal / development kickoff timestamp: 8 March 2027, 4:30 PM IST (+05:30)
+export const ATTENDIQ_REVEAL_ISO = "2027-03-08T16:30:00+05:30";
 export const ATTENDIQ_REVEAL_TIMESTAMP = Date.parse(ATTENDIQ_REVEAL_ISO);
 export const ATTENDIQ_REVEAL_LABEL = "8 March 2027";
+export const ATTENDIQ_REVEAL_TIME_LABEL = "8 March 2027 · 4:30 PM IST";
 
 export interface CountdownParts {
   days: number;

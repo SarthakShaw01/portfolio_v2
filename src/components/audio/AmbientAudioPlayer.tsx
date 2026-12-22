@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import type { ObsidianSfxType } from "@/lib/soundEffects";
 
 const STORAGE_KEY = "obsidian-ambient-audio";
+const MUTE_STORAGE_KEY = "obsidian-audio-muted";
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], input, textarea, select, label, article, .obsidian-card, .obsidian-interactive';
 
@@ -48,6 +51,7 @@ interface AudioEngine {
 }
 
 export function AmbientAudioPlayer() {
+  const pathname = usePathname();
   const prefersReduced = useReducedMotion();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -57,6 +61,8 @@ export function AmbientAudioPlayer() {
   const isPlayingRef = useRef(false);
   const isMutedRef = useRef(false);
   const lastDropletAtRef = useRef(0);
+  const lastTickAtRef = useRef(0);
+  const prevPathRef = useRef<string | null>(null);
 
   const triggerPadChord = useCallback((engine: AudioEngine) => {
     if (engine.isDisposed || engine.ctx.state !== "running") return;
@@ -68,7 +74,6 @@ export function AmbientAudioPlayer() {
     const now = ctx.currentTime;
     const duration = 8.4;
 
-    // Deep sub-bass anchor
     const subOsc = ctx.createOscillator();
     const subGain = ctx.createGain();
     subOsc.type = "sine";
@@ -82,7 +87,6 @@ export function AmbientAudioPlayer() {
     subOsc.start(now);
     subOsc.stop(now + duration + 0.1);
 
-    // Warm obsidian pad voices (slightly detuned triangle + sine)
     chord.pad.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
@@ -158,7 +162,7 @@ export function AmbientAudioPlayer() {
     overtone.stop(now + duration + 0.05);
   }, []);
 
-  // Acoustic water-droplet-in-pond synthesis (upward resonant bubble chirp + subtle surface thump + pond echo)
+  // Acoustic water-droplet-in-pond synthesis (reduced by 20% amplitude per user request)
   const triggerDropletSound = useCallback(
     (engine: AudioEngine, isInteractive: boolean) => {
       if (engine.isDisposed || engine.ctx.state !== "running" || isMutedRef.current) {
@@ -167,7 +171,6 @@ export function AmbientAudioPlayer() {
       const { ctx, sfxGain, sfxDelaySend } = engine;
       const now = ctx.currentTime;
 
-      // Primary bubble cavity resonance sweeping upward like a water drop
       const baseFreq = (isInteractive ? 620 : 510) * (0.92 + Math.random() * 0.16);
       const endFreq = baseFreq * (isInteractive ? 2.45 : 2.15);
 
@@ -177,8 +180,12 @@ export function AmbientAudioPlayer() {
       dropOsc.frequency.setValueAtTime(baseFreq, now);
       dropOsc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.068);
 
+      // 20% quieter than previous 0.17 / 0.12 -> 0.136 / 0.096
       dropGain.gain.setValueAtTime(0.0001, now);
-      dropGain.gain.linearRampToValueAtTime(isInteractive ? 0.17 : 0.12, now + 0.007);
+      dropGain.gain.linearRampToValueAtTime(
+        isInteractive ? 0.136 : 0.096,
+        now + 0.007
+      );
       dropGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125);
 
       dropOsc.connect(dropGain);
@@ -187,7 +194,7 @@ export function AmbientAudioPlayer() {
       dropOsc.start(now);
       dropOsc.stop(now + 0.14);
 
-      // Soft water surface impact body
+      // Soft water surface impact body (20% quieter: 0.075 -> 0.06)
       const thumpOsc = ctx.createOscillator();
       const thumpGain = ctx.createGain();
       thumpOsc.type = "sine";
@@ -195,13 +202,147 @@ export function AmbientAudioPlayer() {
       thumpOsc.frequency.exponentialRampToValueAtTime(88, now + 0.032);
 
       thumpGain.gain.setValueAtTime(0.0001, now);
-      thumpGain.gain.linearRampToValueAtTime(0.075, now + 0.003);
+      thumpGain.gain.linearRampToValueAtTime(0.06, now + 0.003);
       thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
 
       thumpOsc.connect(thumpGain);
       thumpGain.connect(sfxGain);
       thumpOsc.start(now);
       thumpOsc.stop(now + 0.045);
+    },
+    []
+  );
+
+  // Subtle Obsidian UI & countdown sound effects (tick, tab, open, close, file, unlock)
+  const triggerUiSound = useCallback(
+    (engine: AudioEngine, type: ObsidianSfxType) => {
+      if (engine.isDisposed || engine.ctx.state !== "running" || isMutedRef.current) {
+        return;
+      }
+      const { ctx, sfxGain, sfxDelaySend } = engine;
+      const now = ctx.currentTime;
+
+      if (type === "tick") {
+        const nowMs = performance.now();
+        if (nowMs - lastTickAtRef.current < 850) return;
+        lastTickAtRef.current = nowMs;
+
+        // Precision horological glass tick
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1240, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.022);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.034, now + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+        osc.connect(gain);
+        gain.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.038);
+        return;
+      }
+
+      if (type === "open") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(740, now + 0.11);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(sfxGain);
+        gain.connect(sfxDelaySend);
+        osc.start(now);
+        osc.stop(now + 0.15);
+        return;
+      }
+
+      if (type === "close") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.1);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.14);
+        return;
+      }
+
+      if (type === "tab") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.075);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(sfxGain);
+        gain.connect(sfxDelaySend);
+        osc.start(now);
+        osc.stop(now + 0.12);
+        return;
+      }
+
+      if (type === "file") {
+        // Crystalline two-tone file / external tab chime
+        [659.25, 987.77].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t0 = now + idx * 0.045;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.065, t0 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+
+          osc.connect(gain);
+          gain.connect(sfxGain);
+          gain.connect(sfxDelaySend);
+          osc.start(t0);
+          osc.stop(t0 + 0.18);
+        });
+        return;
+      }
+
+      if (type === "unlock") {
+        // Ascending D-minor9 reveal chord chime
+        [587.33, 880.0, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t0 = now + idx * 0.08;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.08, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+
+          osc.connect(gain);
+          gain.connect(sfxGain);
+          gain.connect(sfxDelaySend);
+          osc.start(t0);
+          osc.stop(t0 + 0.48);
+        });
+      }
     },
     []
   );
@@ -218,7 +359,6 @@ export function AmbientAudioPlayer() {
       if (!engineRef.current) {
         const ctx = new AudioCtx();
 
-        // Master output bus (controlled by Mute/Unmute)
         const masterGain = ctx.createGain();
         masterGain.gain.setValueAtTime(isMutedRef.current ? 0 : 1, ctx.currentTime);
 
@@ -226,7 +366,6 @@ export function AmbientAudioPlayer() {
         compressor.threshold.setValueAtTime(-18, ctx.currentTime);
         compressor.ratio.setValueAtTime(4, ctx.currentTime);
 
-        // Ambient synth bus (controlled by Play/Pause)
         const ambientGain = ctx.createGain();
         ambientGain.gain.setValueAtTime(0, ctx.currentTime);
 
@@ -260,7 +399,7 @@ export function AmbientAudioPlayer() {
         warmthFilter.connect(ambientGain);
         ambientGain.connect(compressor);
 
-        // Water-droplet SFX bus with subtle pond echo
+        // Water-droplet & UI SFX bus with subtle pond echo
         const sfxGain = ctx.createGain();
         sfxGain.gain.setValueAtTime(0.95, ctx.currentTime);
 
@@ -312,6 +451,10 @@ export function AmbientAudioPlayer() {
         }
       }
 
+      if (engine.ctx.state !== "running") {
+        return null;
+      }
+
       if (withAmbientLoops) {
         if (engine.chordTimer === null) {
           triggerPadChord(engine);
@@ -332,9 +475,9 @@ export function AmbientAudioPlayer() {
     [triggerPadChord, triggerPluckNote]
   );
 
-  const startPlayback = useCallback(async () => {
+  const startPlayback = useCallback(async (): Promise<boolean> => {
     const engine = await ensureEngine(true);
-    if (!engine) return;
+    if (!engine) return false;
 
     isPlayingRef.current = true;
     setIsPlaying(true);
@@ -344,6 +487,7 @@ export function AmbientAudioPlayer() {
     engine.ambientGain.gain.cancelScheduledValues(now);
     engine.ambientGain.gain.setValueAtTime(engine.ambientGain.gain.value, now);
     engine.ambientGain.gain.linearRampToValueAtTime(0.24, now + 1.4);
+    return true;
   }, [ensureEngine]);
 
   const pausePlayback = useCallback(() => {
@@ -373,6 +517,24 @@ export function AmbientAudioPlayer() {
       } catch {
         // Ignore storage restrictions
       }
+      if (isMutedRef.current) {
+        isMutedRef.current = false;
+        setIsMuted(false);
+        try {
+          window.localStorage.setItem(MUTE_STORAGE_KEY, "0");
+        } catch {
+          // Ignore
+        }
+        if (engineRef.current) {
+          const now = engineRef.current.ctx.currentTime;
+          engineRef.current.masterGain.gain.cancelScheduledValues(now);
+          engineRef.current.masterGain.gain.setValueAtTime(
+            engineRef.current.masterGain.gain.value,
+            now
+          );
+          engineRef.current.masterGain.gain.linearRampToValueAtTime(1, now + 0.2);
+        }
+      }
       await startPlayback();
     }
   }, [pausePlayback, startPlayback]);
@@ -382,6 +544,12 @@ export function AmbientAudioPlayer() {
     isMutedRef.current = nextMuted;
     setIsMuted(nextMuted);
 
+    try {
+      window.localStorage.setItem(MUTE_STORAGE_KEY, nextMuted ? "1" : "0");
+    } catch {
+      // Ignore storage restrictions
+    }
+
     const engine = engineRef.current;
     if (!engine) return;
     const now = engine.ctx.currentTime;
@@ -390,30 +558,81 @@ export function AmbientAudioPlayer() {
     engine.masterGain.gain.linearRampToValueAtTime(nextMuted ? 0 : 1, now + 0.25);
   }, []);
 
-  // Global water-droplet click/tap SFX + smooth auto-start on first interaction
+  // Play crisp tab sound when navigating between routes
+  useEffect(() => {
+    if (prevPathRef.current === null) {
+      prevPathRef.current = pathname;
+      return;
+    }
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
+
+    if (isMutedRef.current || !engineRef.current) return;
+    if (engineRef.current.ctx.state === "running") {
+      triggerUiSound(engineRef.current, "tab");
+    }
+  }, [pathname, triggerUiSound]);
+
+  // Listen for custom UI & countdown sound events (tick, open, close, file, unlock)
+  useEffect(() => {
+    const onSfx = (e: Event) => {
+      if (isMutedRef.current) return;
+      const custom = e as CustomEvent<{ type?: ObsidianSfxType }>;
+      const sfxType = custom.detail?.type;
+      if (!sfxType) return;
+
+      const engine = engineRef.current;
+      if (!engine || engine.ctx.state !== "running") return;
+      triggerUiSound(engine, sfxType);
+    };
+
+    window.addEventListener("obsidian:sfx", onSfx);
+    return () => window.removeEventListener("obsidian:sfx", onSfx);
+  }, [triggerUiSound]);
+
+  // Auto-start sound immediately (or on first browser-permitted gesture) + water-droplet & file/tab SFX
   useEffect(() => {
     let savedPref: string | null = null;
+    let savedMute: string | null = null;
     try {
       savedPref = window.localStorage.getItem(STORAGE_KEY);
+      savedMute = window.localStorage.getItem(MUTE_STORAGE_KEY);
     } catch {
       savedPref = null;
+      savedMute = null;
     }
 
-    let firstGestureHandled = savedPref === "paused";
+    if (savedMute === "1") {
+      isMutedRef.current = true;
+      queueMicrotask(() => setIsMuted(true));
+    }
+
+    let ambientStarted = savedPref === "paused" || savedMute === "1";
+
+    // Attempt immediate autoplay if browser permits it right away
+    let autoplayTimer: number | null = null;
+    if (!ambientStarted) {
+      autoplayTimer = window.setTimeout(() => {
+        void startPlayback().then((started) => {
+          if (started) {
+            ambientStarted = true;
+          }
+        });
+      }, 0);
+    }
 
     const handleInteraction = async (target: EventTarget | null) => {
       const nowMs = performance.now();
       if (nowMs - lastDropletAtRef.current < 90) return;
       lastDropletAtRef.current = nowMs;
 
-      const isControl =
-        target instanceof Element &&
-        Boolean(target.closest("[data-obsidian-audio-control]"));
+      const el = target instanceof Element ? target : null;
+      const isControl = Boolean(el?.closest("[data-obsidian-audio-control]"));
 
-      if (!firstGestureHandled) {
-        firstGestureHandled = true;
+      if (!ambientStarted && !isMutedRef.current) {
+        ambientStarted = true;
         if (!isControl) {
-          void startPlayback();
+          await startPlayback();
         }
       }
 
@@ -422,8 +641,16 @@ export function AmbientAudioPlayer() {
       const engine = await ensureEngine(isPlayingRef.current);
       if (!engine) return;
 
-      const isInteractive =
-        target instanceof Element && Boolean(target.closest(INTERACTIVE_SELECTOR));
+      // File / PDF / external tab sound when clicking downloads or external links
+      const fileLink = el?.closest(
+        'a[download], a[href$=".pdf"], a[target="_blank"]'
+      );
+      if (fileLink) {
+        triggerUiSound(engine, "file");
+        return;
+      }
+
+      const isInteractive = Boolean(el?.closest(INTERACTIVE_SELECTOR));
       triggerDropletSound(engine, isInteractive);
     };
 
@@ -436,8 +663,8 @@ export function AmbientAudioPlayer() {
     };
 
     const onKeyDown = () => {
-      if (!firstGestureHandled) {
-        firstGestureHandled = true;
+      if (!ambientStarted && !isMutedRef.current) {
+        ambientStarted = true;
         void startPlayback();
       }
     };
@@ -453,6 +680,7 @@ export function AmbientAudioPlayer() {
     window.addEventListener("keydown", onKeyDown, { passive: true });
 
     return () => {
+      if (autoplayTimer !== null) window.clearTimeout(autoplayTimer);
       document.removeEventListener("pointerdown", onPointerDown, {
         capture: true,
       });
@@ -461,7 +689,7 @@ export function AmbientAudioPlayer() {
       });
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [ensureEngine, startPlayback, triggerDropletSound]);
+  }, [ensureEngine, startPlayback, triggerDropletSound, triggerUiSound]);
 
   // Clean up Web Audio resources on unmount
   useEffect(() => {
@@ -520,13 +748,13 @@ export function AmbientAudioPlayer() {
           OBSIDIAN AUDIO
         </p>
         <p className="truncate font-mono text-[10px] text-[#969B99]">
-          {activeVisual
+          {isMuted
+            ? "Sound Off (Muted)"
+            : activeVisual
             ? "Ambient + Pond SFX"
-            : isMuted
-            ? "Audio · Muted"
             : hasInteracted
-            ? "Ambient Paused · SFX On"
-            : "Tap to enable audio"}
+            ? "Music Paused · SFX On"
+            : "Auto-starts on tap"}
         </p>
       </div>
 
@@ -545,11 +773,11 @@ export function AmbientAudioPlayer() {
         )}
       </button>
 
-      {/* Master Mute / Unmute */}
+      {/* Master Sound Off / On */}
       <button
         type="button"
         onClick={toggleMute}
-        aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+        aria-label={isMuted ? "Turn sound on" : "Turn all sound off"}
         aria-pressed={isMuted}
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#282D2B] bg-[#08090A] text-[#969B99] transition-colors hover:border-[#C5F467] hover:text-[#F4F5F3] active:scale-95"
       >

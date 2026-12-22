@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -20,8 +20,10 @@ import {
 import {
   ATTENDIQ,
   ATTENDIQ_REVEAL_LABEL,
+  ATTENDIQ_REVEAL_TIME_LABEL,
   getCountdownParts,
 } from "@/data/upcomingProject";
+import { emitSoundEvent } from "@/lib/soundEffects";
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -30,11 +32,24 @@ function pad(value: number): string {
 export function AttendiqDetailGate() {
   const [nowMs, setNowMs] = useState<number | null>(null);
   const prefersReduced = useReducedMotion();
+  const wasRevealedRef = useRef<boolean | null>(null);
 
   useEffect(() => {
-    const sync = () => setNowMs(Date.now());
-    sync();
-    const timer = window.setInterval(sync, 1000);
+    const sync = (playTick: boolean) => {
+      const now = Date.now();
+      setNowMs(now);
+      const current = getCountdownParts(now);
+
+      if (wasRevealedRef.current === false && current.isRevealed) {
+        emitSoundEvent("unlock");
+      } else if (playTick && !current.isRevealed) {
+        emitSoundEvent("tick");
+      }
+      wasRevealedRef.current = current.isRevealed;
+    };
+
+    sync(false);
+    const timer = window.setInterval(() => sync(true), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -101,7 +116,7 @@ export function AttendiqDetailGate() {
               </p>
               <p className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-[#C5F467]">
                 <CalendarClock className="h-4 w-4" aria-hidden="true" />
-                <span>{ATTENDIQ_REVEAL_LABEL}</span>
+                <span>{ATTENDIQ_REVEAL_TIME_LABEL}</span>
               </p>
             </div>
           </div>
@@ -124,7 +139,7 @@ export function AttendiqDetailGate() {
                   <span>Scheduled Automatic Reveal</span>
                 </div>
                 <span className="font-mono text-xs text-[#969B99]">
-                  8 March 2027 · 00:00 IST
+                  {ATTENDIQ_REVEAL_TIME_LABEL}
                 </span>
               </div>
 
@@ -159,7 +174,7 @@ export function AttendiqDetailGate() {
                 <p className="mt-2 text-sm leading-relaxed text-[#969B99]">
                   Development on ATTENDIQ officially begins on{" "}
                   <strong className="text-[#F4F5F3]">
-                    {ATTENDIQ_REVEAL_LABEL}
+                    {ATTENDIQ_REVEAL_TIME_LABEL}
                   </strong>
                   . Once the countdown reaches zero, this page automatically
                   reveals the full project overview, objectives, Flutter/Python

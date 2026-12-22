@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
+import { emitSoundEvent } from "@/lib/soundEffects";
 
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -33,7 +34,10 @@ export function SiteHeader() {
   useEffect(() => {
     if (!mobileOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenForPath(null);
+      if (e.key === "Escape") {
+        emitSoundEvent("close");
+        setOpenForPath(null);
+      }
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKey);
@@ -102,9 +106,10 @@ export function SiteHeader() {
 
             <button
               type="button"
-              onClick={() =>
-                setOpenForPath((prev) => (prev === pathname ? null : pathname))
-              }
+              onClick={() => {
+                emitSoundEvent(mobileOpen ? "close" : "open");
+                setOpenForPath((prev) => (prev === pathname ? null : pathname));
+              }}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-drawer"
               aria-label={

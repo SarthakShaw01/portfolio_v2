@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
-import { BookMarked, Building2, GraduationCap } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  Award,
+  BookMarked,
+  CalendarClock,
+  Code2,
+  Cpu,
+  Database,
+  FolderGit2,
+  GitFork,
+  Sigma,
+  Sparkles,
+} from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import {
@@ -8,35 +21,128 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/motion/MotionPrimitives";
+import {
+  EducationTimeline,
+  type EducationMilestone,
+} from "@/components/education/EducationTimeline";
 
 export const metadata: Metadata = {
   title: "Education",
   description:
-    "Academic background of Sarthak Shaw: B.Tech in Computer Science and Business Systems at Academy of Technology (MAKAUT), 2025–2029, and CBSE Class 12.",
+    "Academic background of Sarthak Shaw: ICSE Secondary (78.98%), CBSE Higher Secondary (62.20%), and B.Tech in Computer Science and Business Systems at Academy of Technology (MAKAUT), 2025–2029.",
   alternates: { canonical: "/education" },
 };
 
-const TIMELINE = [
+const TIMELINE_MILESTONES: readonly EducationMilestone[] = [
   {
-    period: "2025 — 2029 (Expected)",
-    status: "Current · 2nd Year — 3rd Semester",
-    title: "Bachelor of Technology (B.Tech) — Computer Science and Business Systems",
-    institution: "Academy of Technology",
-    affiliation: "Maulana Abul Kalam Azad University of Technology (MAKAUT)",
+    id: "class-10-icse",
+    period: "Secondary (Class 10)",
+    status: "Completed",
+    isCurrent: false,
+    title: "Secondary Education (Class 10)",
+    institutionLabel: "Examination Board",
+    institution: "Council for the Indian School Certificate Examinations (ICSE)",
+    scoreLabel: "Aggregate",
+    score: "78.98%",
     details: [
-      "Focusing on core software engineering principles, algorithms, and business systems alignment.",
-      "Actively complementing coursework with independent AI and IoT prototyping.",
+      "Completed Class 10 secondary board examinations under the ICSE curriculum with 78.98%.",
     ],
   },
   {
-    period: "Prior Secondary Education",
+    id: "class-12-cbse",
+    period: "Higher Secondary (Class 12)",
     status: "Completed",
+    isCurrent: false,
     title: "Higher Secondary (Class 12)",
+    institutionLabel: "Examination Board",
     institution: "Central Board of Secondary Education (CBSE)",
-    affiliation: "CBSE Curriculum",
+    scoreLabel: "Aggregate",
+    score: "62.20%",
     details: [
-      "Completed senior secondary schooling under the CBSE board prior to entering undergraduate engineering.",
+      "Completed senior secondary education under the CBSE curriculum with 62.20% prior to entering undergraduate engineering.",
     ],
+  },
+  {
+    id: "btech-csbs",
+    period: "2025 — 2029 (Expected)",
+    status: PROFILE.education.status,
+    isCurrent: true,
+    title:
+      "Bachelor of Technology (B.Tech) — Computer Science and Business Systems",
+    institutionLabel: "Institution",
+    institution: PROFILE.education.institution,
+    affiliationLabel: "University Affiliation",
+    affiliation: PROFILE.education.university,
+    details: [
+      "Focusing on core software engineering principles, algorithms, and business systems alignment.",
+      "Actively complementing academic coursework with independent AI and IoT prototyping.",
+    ],
+  },
+] as const;
+
+const CORE_SUBJECTS = [
+  {
+    index: "01",
+    title: "Programming",
+    focus: "Structured problem solving, memory concepts & modular code in C, C++, Java & Python.",
+    icon: Code2,
+  },
+  {
+    index: "02",
+    title: "Data Structures and Algorithms",
+    focus: "Linear & non-linear structures, algorithmic complexity, and systematic problem decomposition.",
+    icon: GitFork,
+  },
+  {
+    index: "03",
+    title: "Mathematics",
+    focus: "Discrete foundations, quantitative reasoning, and analytical modeling for computing.",
+    icon: Sigma,
+  },
+  {
+    index: "04",
+    title: "Database Management Systems",
+    focus: "Relational schema design, normalization principles, and structured data querying.",
+    icon: Database,
+  },
+] as const;
+
+const ACADEMIC_HIGHLIGHTS = [
+  {
+    category: "Relevant Academic Project · Upcoming",
+    title: "ATTENDIQ — Intelligent Academic Attendance & Productivity System",
+    detail:
+      "Major Android mobile application (Flutter, Dart & Python) scheduled for development kickoff on 8 March 2027.",
+    href: "/projects/attendiq",
+    linkLabel: "View Countdown",
+    icon: CalendarClock,
+  },
+  {
+    category: "Active Personal Engineering",
+    title: "NEXA & WhatsApp AI Automation",
+    detail:
+      "Applying classroom programming and system design concepts to ongoing AI assistant and business workflow builds.",
+    href: "/projects",
+    linkLabel: "Explore Projects",
+    icon: FolderGit2,
+  },
+  {
+    category: "Verified Extracurricular",
+    title: "Shotokan Karate — Black Belt",
+    detail:
+      "Long-term martial arts discipline supporting consistency, focus, and structured execution in engineering study.",
+    href: "/achievements",
+    linkLabel: "View Achievement",
+    icon: Award,
+  },
+  {
+    category: "Workshops, Certifications & Competitions",
+    title: "Structured Record — Ready for Verified Entries",
+    detail:
+      "Technical workshops, developer community events, certifications, and competition outcomes will be added here as completed.",
+    href: null,
+    linkLabel: null,
+    icon: Sparkles,
   },
 ] as const;
 
@@ -50,68 +156,37 @@ export default function EducationPage() {
         badge={PROFILE.education.status}
       />
 
-      <section className="border-b border-[#282D2B] bg-[#08090A] py-14 sm:py-20">
+      {/* Scroll-driven interactive academic timeline */}
+      <section
+        aria-label="Academic Timeline"
+        className="border-b border-[#282D2B] bg-[#08090A] py-14 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          {/* Clean vertical timeline */}
-          <div className="relative space-y-8 border-l border-[#282D2B] pl-6 sm:pl-10">
-            {TIMELINE.map((entry, idx) => (
-              <Reveal key={entry.title} y={18} delay={idx * 0.08}>
-                <article className="obsidian-card relative rounded-sm p-6 sm:p-8">
-                  {/* Timeline node */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-8 -left-[31px] h-3 w-3 rounded-full border-2 border-[#08090A] sm:-left-[47px] ${
-                      idx === 0 ? "bg-[#C5F467]" : "bg-[#969B99]"
-                    }`}
-                  />
+          <Reveal y={14}>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs tracking-[0.18em] text-[#C5F467] uppercase">
+                  Academic Progression
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F4F5F3] sm:text-3xl">
+                  Interactive Education Timeline
+                </h2>
+              </div>
+              <p className="font-mono text-xs text-[#969B99]">
+                Scroll to track milestone progression
+              </p>
+            </div>
+          </Reveal>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono text-xs tracking-wider text-[#C5F467] uppercase">
-                      {entry.period}
-                    </span>
-                    <span className="rounded-sm border border-[#282D2B] bg-[#101214] px-2.5 py-0.5 font-mono text-[11px] text-[#969B99]">
-                      {entry.status}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-4 font-display text-xl font-bold text-[#F4F5F3] sm:text-2xl">
-                    {entry.title}
-                  </h2>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#969B99]">
-                    <span className="inline-flex items-center gap-2">
-                      <Building2
-                        className="h-4 w-4 text-[#C5F467]"
-                        aria-hidden="true"
-                      />
-                      {entry.institution}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <GraduationCap
-                        className="h-4 w-4 text-[#C5F467]"
-                        aria-hidden="true"
-                      />
-                      {entry.affiliation}
-                    </span>
-                  </div>
-
-                  <ul className="mt-5 space-y-2 text-sm leading-relaxed text-[#F4F5F3]/90">
-                    {entry.details.map((detail) => (
-                      <li key={detail} className="flex gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C5F467]" />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <EducationTimeline milestones={TIMELINE_MILESTONES} />
         </div>
       </section>
 
-      {/* Relevant coursework */}
-      <section className="bg-[#101214] py-14 sm:py-20">
+      {/* Core undergraduate subjects */}
+      <section
+        aria-label="Core Undergraduate Subjects"
+        className="border-b border-[#282D2B] bg-[#101214] py-14 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <Reveal y={14}>
             <div className="flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#C5F467] uppercase">
@@ -121,21 +196,102 @@ export default function EducationPage() {
             <h2 className="mt-2.5 font-display text-2xl font-bold text-[#F4F5F3] sm:text-3xl">
               Core undergraduate subjects
             </h2>
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#969B99] sm:text-base">
+              Foundational Computer Science and Business Systems coursework
+              currently shaping my software engineering fundamentals.
+            </p>
           </Reveal>
 
           <StaggerContainer className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROFILE.education.coursework.map((subject, idx) => (
-              <StaggerItem key={subject}>
-                <div className="obsidian-card flex h-full flex-col justify-between rounded-sm p-5">
-                  <span className="font-mono text-xs text-[#969B99]">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-[#F4F5F3]">
-                    {subject}
-                  </h3>
-                </div>
-              </StaggerItem>
-            ))}
+            {CORE_SUBJECTS.map((subject) => {
+              const Icon = subject.icon;
+              return (
+                <StaggerItem key={subject.title}>
+                  <article className="group obsidian-card flex h-full flex-col justify-between rounded-sm border border-[#282D2B] p-5 transition-[border-color,background-color,box-shadow] duration-250 hover:border-[#C5F467]/50 hover:bg-[#1a1d20]">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-xs tracking-wider text-[#969B99] transition-colors group-hover:text-[#C5F467]">
+                          {subject.index}
+                        </span>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[#282D2B] bg-[#101214] text-[#C5F467] transition-colors group-hover:border-[#C5F467]/40">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#F4F5F3]">
+                        {subject.title}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-relaxed text-[#969B99] sm:text-sm">
+                      {subject.focus}
+                    </p>
+                  </article>
+                </StaggerItem>
+              );
+            })}
+          </StaggerContainer>
+        </div>
+      </section>
+
+      {/* Compact Academic Highlights */}
+      <section
+        aria-label="Academic Highlights"
+        className="bg-[#08090A] py-14 sm:py-20"
+      >
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Reveal y={14}>
+            <div className="flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#C5F467] uppercase">
+              <Cpu className="h-4 w-4" aria-hidden="true" />
+              <span>Academic Highlights</span>
+            </div>
+            <h2 className="mt-2.5 font-display text-2xl font-bold text-[#F4F5F3] sm:text-3xl">
+              Verified academic &amp; extracurricular context
+            </h2>
+          </Reveal>
+
+          <StaggerContainer className="mt-8 grid gap-4 md:grid-cols-2">
+            {ACADEMIC_HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.title}>
+                  <article className="obsidian-surface flex h-full flex-col justify-between rounded-sm p-5 transition-colors hover:border-[#373e3b] sm:p-6">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-[11px] tracking-[0.14em] text-[#C5F467] uppercase">
+                          {item.category}
+                        </span>
+                        <Icon
+                          className="h-4 w-4 shrink-0 text-[#969B99]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <h3 className="mt-3 font-display text-lg font-bold text-[#F4F5F3]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#969B99]">
+                        {item.detail}
+                      </p>
+                    </div>
+
+                    {item.href && item.linkLabel ? (
+                      <div className="mt-4 border-t border-[#282D2B] pt-3.5">
+                        <Link
+                          href={item.href}
+                          className="group inline-flex items-center gap-1.5 font-mono text-xs text-[#C5F467] hover:underline"
+                        >
+                          <span>{item.linkLabel}</span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    ) : null}
+                  </article>
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>

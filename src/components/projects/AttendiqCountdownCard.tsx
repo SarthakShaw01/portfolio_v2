@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CalendarClock, Lock, Smartphone } from "lucide-react";
 import {
   ATTENDIQ,
   ATTENDIQ_REVEAL_LABEL,
+  ATTENDIQ_REVEAL_TIME_LABEL,
   getCountdownParts,
 } from "@/data/upcomingProject";
+import { emitSoundEvent } from "@/lib/soundEffects";
 import { TiltCard } from "@/components/motion/MotionPrimitives";
 
 function pad(value: number): string {
@@ -16,11 +18,24 @@ function pad(value: number): string {
 
 export function AttendiqCountdownCard() {
   const [nowMs, setNowMs] = useState<number | null>(null);
+  const wasRevealedRef = useRef<boolean | null>(null);
 
   useEffect(() => {
-    const sync = () => setNowMs(Date.now());
-    sync();
-    const timer = window.setInterval(sync, 1000);
+    const sync = (playTick: boolean) => {
+      const now = Date.now();
+      setNowMs(now);
+      const current = getCountdownParts(now);
+
+      if (wasRevealedRef.current === false && current.isRevealed) {
+        emitSoundEvent("unlock");
+      } else if (playTick && !current.isRevealed) {
+        emitSoundEvent("tick");
+      }
+      wasRevealedRef.current = current.isRevealed;
+    };
+
+    sync(false);
+    const timer = window.setInterval(() => sync(true), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -120,7 +135,7 @@ export function AttendiqCountdownCard() {
             ) : (
               <>
                 <Lock className="h-3.5 w-3.5 text-[#C5F467]" aria-hidden="true" />
-                <span>Auto-unlocks {ATTENDIQ_REVEAL_LABEL}</span>
+                <span>Auto-unlocks {ATTENDIQ_REVEAL_TIME_LABEL}</span>
               </>
             )}
           </span>
