@@ -22,9 +22,9 @@ export default function ProjectsPage() {
     <PageEnter>
       <PageHeader
         eyebrow="03 / PROJECTS"
-        title="Systems in active development."
-        description="Personal engineering builds focused on AI-assisted workflows, modular backend APIs, and connected systems—plus my upcoming major academic project unlocking on 8 March 2027."
-        badge="2 Active + 1 Upcoming"
+        title="Systems shipped & in active development."
+        description="Live web engineering builds alongside ongoing AI-assisted workflows, modular backend APIs, and my upcoming major academic project unlocking on 8 March 2027."
+        badge="1 Live · 2 Active · 1 Upcoming"
       />
 
       <section className="bg-[#08090A] py-14 sm:py-20">
@@ -35,7 +35,7 @@ export default function ProjectsPage() {
                 <ProjectCard project={project} index={index} />
               </StaggerItem>
             ))}
-            <StaggerItem className="md:col-span-2">
+            <StaggerItem>
               <AttendiqCountdownCard />
             </StaggerItem>
           </StaggerContainer>
@@ -46,10 +46,10 @@ export default function ProjectsPage() {
                 Engineering Transparency
               </p>
               <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#969B99] sm:text-base">
-                NEXA and WhatsApp AI Automation are currently in active
-                development, while ATTENDIQ is scheduled to kick off on 8 March
-                2027 and will automatically reveal its full specification on
-                that date.
+                The Vibe Coded Portfolio Website is live with its public source
+                repository on GitHub. NEXA and WhatsApp AI Automation are
+                currently in active development, while ATTENDIQ kicks off on 8
+                March 2027 at 4:30 PM IST.
               </p>
             </div>
           </Reveal>

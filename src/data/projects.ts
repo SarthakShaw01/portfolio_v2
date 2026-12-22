@@ -1,4 +1,4 @@
-export type ProjectStatus = "IN DEVELOPMENT";
+export type ProjectStatus = "IN DEVELOPMENT" | "LIVE";
 
 export interface ProjectTechnology {
   name: string;
@@ -7,7 +7,7 @@ export interface ProjectTechnology {
 }
 
 export interface ProjectItem {
-  slug: "nexa" | "whatsapp-automation";
+  slug: "nexa" | "whatsapp-automation" | "portfolio-v2";
   href: string;
   title: string;
   shortTitle: string;
@@ -177,6 +177,100 @@ export const PROJECTS: ProjectItem[] = [
     liveDemoUrl: null,
     screenshotsNote:
       "Workflow captures and conversation previews are withheld while the core messaging integration is still under active development.",
+  },
+  {
+    slug: "portfolio-v2",
+    href: "/projects/portfolio-v2",
+    title: "Vibe Coded Portfolio Website",
+    shortTitle: "Portfolio v2",
+    status: "LIVE",
+    category: "Web Engineering & Motion UI",
+    tagline:
+      "My personal developer portfolio website built through AI-assisted ('vibe coding') workflows with custom Obsidian theming, interactive animations, and ATS resume tooling.",
+    summary:
+      "Vibe Coded Portfolio Website (portfolio_v2) is my production personal portfolio for sarthakshaw.in—designed and iterated with AI-assisted coding workflows to combine recruiter-ready information architecture, custom motion design, and responsive performance.",
+    problemStatement:
+      "Standard student templates look generic, mix unrelated sections onto a single page, and fail to communicate engineering rigor or authentic academic progress within the first few seconds.",
+    objective:
+      "Build a multi-route, placement-ready personal portfolio with an art-directed Obsidian dark identity, interactive scroll and pointer animations, verified academic/project transparency, and an ATS-friendly downloadable resume.",
+    architectureOverview:
+      "Structured as a modular Next.js App Router codebase separating typed portfolio data, reusable motion primitives, interactive client widgets, and server-side API validation.",
+    architectureNodes: [
+      {
+        label: "Multi-Route App Shell",
+        detail:
+          "12 dedicated routes with persistent header/footer chrome, mobile drawer navigation, and per-page SEO metadata.",
+      },
+      {
+        label: "Motion & Audio Layer",
+        detail:
+          "Scroll-reactive skills marquee, timeline tracker, canvas cursor/touch particle trail, pond ripples, and Web Audio synth.",
+      },
+      {
+        label: "Typed Data & ATS PDF",
+        detail:
+          "Centralized verified profile/project records plus automated single-page white-background PDF generation via PDFKit.",
+      },
+      {
+        label: "Contact API & Security",
+        detail:
+          "Zod-validated POST /api/contact endpoint with honeypot spam trap, rate limiting, Resend delivery, and strict security headers.",
+      },
+    ],
+    technologies: [
+      {
+        name: "Next.js",
+        stage: "Core / Active",
+        role: "App Router architecture, static prerendering, metadata, and API route handlers.",
+      },
+      {
+        name: "TypeScript",
+        stage: "Core / Active",
+        role: "Strict type safety across portfolio data, components, and API validation.",
+      },
+      {
+        name: "Tailwind CSS",
+        stage: "Core / Active",
+        role: "Obsidian design tokens, responsive grids, and print-ready resume styling.",
+      },
+      {
+        name: "Motion",
+        stage: "Core / Active",
+        role: "Scroll-linked marquee, timeline progress tracking, and reduced-motion support.",
+      },
+      {
+        name: "HTML5 & CSS3",
+        stage: "Core / Active",
+        role: "Semantic landmarks, accessible forms, and GPU-composited animations.",
+      },
+      {
+        name: "Vercel & GitHub",
+        stage: "Core / Active",
+        role: "Version control at SarthakShaw01/portfolio_v2 and production hosting for sarthakshaw.in.",
+      },
+    ],
+    implementedFeatures: [
+      "12 independent routes including Home, About, Skills, Projects, Education, Experience, Achievements, Resume, and Contact.",
+      "Scroll-reactive 3-row infinite technology marquee with scroll-velocity reversal.",
+      "Scroll-driven Obsidian Education timeline and scheduled auto-reveal countdown for ATTENDIQ.",
+      "Canvas cursor/touch particle trail, concentric pond click ripples, Web Audio ambient synth + SFX, and single-page ATS PDF resume.",
+    ],
+    contribution: [
+      "Directed the creative vision, information architecture, content verification, and iterative AI-assisted ('vibe coding') development workflow.",
+      "Reviewed, tested, and refined responsiveness across desktop and mobile viewports, accessibility landmarks, and deployment configuration.",
+    ],
+    challenges: [
+      "Balancing rich interactive animations (marquee, scroll timeline, canvas particle trail, and Web Audio) with zero horizontal overflow and smooth mobile performance.",
+      "Maintaining strict content accuracy—displaying only verified education, skills, and genuine in-development project statuses.",
+    ],
+    futurePlans: [
+      "Continue updating project case studies with live repositories and screenshots as NEXA, WhatsApp AI Automation, and ATTENDIQ reach stable milestones.",
+      "Add verified certifications, workshop records, and competitive programming milestones as earned.",
+    ],
+    repositoryUrl: "https://github.com/SarthakShaw01/portfolio_v2",
+    liveDemoUrl: "https://sarthakshaw.in",
+    screenshotsNote:
+      "You are currently browsing the live Vibe Coded Portfolio Website; source code is publicly available on GitHub.",
   },
 ];
 

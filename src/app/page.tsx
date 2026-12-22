@@ -73,7 +73,7 @@ export default function HomePage() {
                 <ProjectCard project={project} index={index} />
               </StaggerItem>
             ))}
-            <StaggerItem className="md:col-span-2">
+            <StaggerItem>
               <AttendiqCountdownCard />
             </StaggerItem>
           </StaggerContainer>

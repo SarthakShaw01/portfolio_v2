@@ -57,10 +57,22 @@ export function ProjectCard({
         </div>
 
         <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#282D2B] pt-5">
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#969B99]">
-            <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {project.repositoryUrl ? "Public Repo" : "Repo not public yet"}
-          </span>
+          {project.repositoryUrl ? (
+            <a
+              href={project.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-[#C5F467] hover:underline"
+            >
+              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>GitHub Repo</span>
+            </a>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#969B99]">
+              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Repo not public yet</span>
+            </span>
+          )}
 
           <Link
             href={project.href}

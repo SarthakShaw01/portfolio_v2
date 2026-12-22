@@ -8,6 +8,7 @@ const ROUTES = [
   "/projects",
   "/projects/nexa",
   "/projects/whatsapp-automation",
+  "/projects/portfolio-v2",
   "/projects/attendiq",
   "/experience",
   "/education",
