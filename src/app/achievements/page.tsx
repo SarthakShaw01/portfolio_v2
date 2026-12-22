@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { GitHubIcon, LeetCodeIcon } from "@/components/ui/SocialIcons";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import { PageEnter, Reveal } from "@/components/motion/MotionPrimitives";
 
@@ -80,10 +81,64 @@ export default function AchievementsPage() {
           </Reveal>
 
           <Reveal y={14} delay={0.08}>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#282D2B] bg-[#101214] px-6 py-5">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <a
+                href={PROFILE.socials.leetcode}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group obsidian-surface obsidian-interactive flex items-center justify-between gap-4 rounded-sm p-5"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#282D2B] bg-[#08090A] text-[#C5F467]">
+                    <LeetCodeIcon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-[11px] tracking-wider text-[#C5F467] uppercase">
+                      Coding Profile
+                    </p>
+                    <p className="mt-0.5 font-display text-base font-bold text-[#F4F5F3]">
+                      LeetCode / {PROFILE.leetcodeHandle}
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="h-4 w-4 text-[#969B99] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C5F467]"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <a
+                href={PROFILE.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group obsidian-surface obsidian-interactive flex items-center justify-between gap-4 rounded-sm p-5"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-[#282D2B] bg-[#08090A] text-[#C5F467]">
+                    <GitHubIcon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-[11px] tracking-wider text-[#C5F467] uppercase">
+                      Open Code &amp; Builds
+                    </p>
+                    <p className="mt-0.5 font-display text-base font-bold text-[#F4F5F3]">
+                      GitHub / {PROFILE.handle}
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="h-4 w-4 text-[#969B99] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C5F467]"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal y={14} delay={0.12}>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#282D2B] bg-[#101214] px-6 py-5">
               <p className="text-sm text-[#969B99]">
-                Technical certifications and competitive programming profiles
-                will be added here as they are formally earned.
+                Technical certifications and competition accolades will be added
+                here as they are formally earned.
               </p>
               <Link
                 href="/projects"

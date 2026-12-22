@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, FolderGit2, Globe, Store } from "lucide-react";
 import { SWIFTCRAFT_VENTURE } from "@/data/projects";
 
@@ -37,16 +38,27 @@ export function SwiftCraftCard() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <Link
+            href={SWIFTCRAFT_VENTURE.href}
+            className="group inline-flex items-center gap-2 rounded-sm bg-[#C5F467] px-4 py-2.5 text-sm font-semibold text-[#08090A] transition-colors hover:bg-[#d4fa85]"
+          >
+            <span>Inspect Details</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+
           <a
             href={SWIFTCRAFT_VENTURE.websiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-sm bg-[#C5F467] px-4 py-2.5 text-sm font-semibold text-[#08090A] transition-colors hover:bg-[#d4fa85]"
+            className="group inline-flex items-center gap-2 rounded-sm border border-[#282D2B] bg-[#08090A] px-4 py-2.5 text-sm font-medium text-[#F4F5F3] transition-colors hover:border-[#C5F467] hover:text-[#C5F467]"
           >
             <Globe className="h-4 w-4" aria-hidden="true" />
             <span>Visit Website</span>
             <ArrowUpRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="h-3.5 w-3.5 opacity-70"
               aria-hidden="true"
             />
           </a>

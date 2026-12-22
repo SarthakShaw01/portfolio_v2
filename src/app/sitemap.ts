@@ -9,6 +9,7 @@ const ROUTES = [
   "/projects/nexa",
   "/projects/portfolio-v2",
   "/projects/attendiq",
+  "/projects/swiftcraft-studios",
   "/experience",
   "/education",
   "/achievements",

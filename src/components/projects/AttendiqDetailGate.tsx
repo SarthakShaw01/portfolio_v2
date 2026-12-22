@@ -147,7 +147,11 @@ export function AttendiqDetailGate() {
               </p>
               <p className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-[#C5F467]">
                 <CalendarClock className="h-4 w-4" aria-hidden="true" />
-                <span>{ATTENDIQ_REVEAL_TIME_LABEL}</span>
+                <span>
+                  {parts.isRevealed
+                    ? `${ATTENDIQ_REVEAL_TIME_LABEL} (Active)`
+                    : ATTENDIQ_REVEAL_TIME_LABEL}
+                </span>
               </p>
             </div>
           </div>

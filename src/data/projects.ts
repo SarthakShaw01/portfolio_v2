@@ -33,11 +33,46 @@ export interface ProjectItem {
 }
 
 export const SWIFTCRAFT_VENTURE = {
+  slug: "swiftcraft-studios",
+  href: "/projects/swiftcraft-studios",
   name: "SwiftCraft Studios",
   badge: "SIDE VENTURE · OCCASIONAL",
   category: "Local Business Digitalization",
   tagline:
     "An occasional side-hustle initiative helping local shops go online through practical websites and custom workflow automations.",
+  summary:
+    "SwiftCraft Studios is my occasional startup / side-hustle initiative focused on delivering practical digital solutions—business websites and lightweight automations—to help local shops establish an online presence.",
+  problemStatement:
+    "Many neighborhood and local shops rely solely on walk-in traffic and manual customer communication, lacking an affordable, clean online storefront or simple digital automation.",
+  objective:
+    "Build straightforward websites and practical business automations that make it easy for local shops to go online and handle customer interactions efficiently.",
+  servicesOverview:
+    "Worked on occasionally alongside my B.Tech CSBS coursework, SwiftCraft Studios explores end-to-end delivery from simple business sites to tailored customer workflow automations.",
+  serviceNodes: [
+    {
+      label: "Local Shop Websites",
+      detail:
+        "Clean, mobile-friendly websites giving neighborhood businesses a clear online presence and catalog visibility.",
+    },
+    {
+      label: "Workflow Automations",
+      detail:
+        "Practical automation experiments (including messaging & customer inquiry workflows) built as occasional side projects.",
+    },
+    {
+      label: "Showcase & Codebase",
+      detail:
+        "Public showcase hosted at swiftcraftstudios.in with source artifacts maintained in the swiftcraft-showcase repository.",
+    },
+  ],
+  contribution: [
+    "Initiated SwiftCraft Studios as an occasional side venture alongside full-time undergraduate studies.",
+    "Handling website creation, automation prototyping, and digital onboarding concepts for local shop use cases.",
+  ],
+  activityTransparency: [
+    "Worked on rarely / occasionally as a side hustle—my primary engineering focus remains my B.Tech CSBS degree, NEXA, and upcoming ATTENDIQ development.",
+    "Built to apply practical software and business-systems thinking to real local business needs.",
+  ],
   websiteUrl: "https://www.swiftcraftstudios.in/",
   githubUrl: "https://github.com/SarthakShaw01/swiftcraft-showcase",
   offerings: ["Shop Websites", "Business Automations", "Online Presence"],

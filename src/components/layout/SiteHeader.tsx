@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -17,6 +18,59 @@ import { emitSoundEvent } from "@/lib/soundEffects";
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function MagneticNavItem({
+  children,
+  strength = 0.28,
+  maxOffset = 7,
+  className = "",
+}: {
+  children: ReactNode;
+  strength?: number;
+  maxOffset?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springX = useSpring(x, { stiffness: 320, damping: 20, mass: 0.45 });
+  const springY = useSpring(y, { stiffness: 320, damping: 20, mass: 0.45 });
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (prefersReduced) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(pointer: fine)").matches
+    ) {
+      return;
+    }
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+    x.set(Math.max(-maxOffset, Math.min(maxOffset, dx)));
+    y.set(Math.max(-maxOffset, Math.min(maxOffset, dy)));
+  }
+
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={prefersReduced ? undefined : { x: springX, y: springY }}
+      className={`inline-flex ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function SiteHeader() {
@@ -51,20 +105,22 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 border-b border-[#282D2B] bg-[#08090A]/88 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link
-            href="/"
-            className="group inline-flex shrink-0 items-center gap-2.5 text-[#F4F5F3]"
-            aria-label="Sarthak Shaw — Home"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#282D2B] bg-[#101214] font-mono text-xs font-semibold tracking-tight text-[#C5F467] transition-colors group-hover:border-[#C5F467]">
-              SS
-            </span>
-            <span className="font-display text-sm font-bold tracking-wide text-[#F4F5F3] sm:text-base">
-              SARTHAK<span className="text-[#C5F467]">.</span>
-            </span>
-          </Link>
+          <MagneticNavItem strength={0.25} maxOffset={6}>
+            <Link
+              href="/"
+              className="group inline-flex shrink-0 items-center gap-2.5 text-[#F4F5F3]"
+              aria-label="Sarthak Shaw — Home"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#282D2B] bg-[#101214] font-mono text-xs font-semibold tracking-tight text-[#C5F467] transition-colors group-hover:border-[#C5F467]">
+                SS
+              </span>
+              <span className="font-display text-sm font-bold tracking-wide text-[#F4F5F3] sm:text-base">
+                SARTHAK<span className="text-[#C5F467]">.</span>
+              </span>
+            </Link>
+          </MagneticNavItem>
 
-          {/* Desktop navigation */}
+          {/* Desktop navigation with magnetic cursor pull */}
           <nav
             aria-label="Primary navigation"
             className="hidden items-center gap-0.5 lg:flex"
@@ -72,37 +128,50 @@ export function SiteHeader() {
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(pathname, item.href);
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? "text-[#F4F5F3]"
-                      : "text-[#969B99] hover:text-[#F4F5F3]"
-                  }`}
-                >
-                  {item.label}
-                  {active ? (
-                    <motion.span
-                      layoutId={prefersReduced ? undefined : "nav-active-pill"}
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute right-2.5 bottom-0.5 left-2.5 h-[2px] bg-[#C5F467]"
-                    />
-                  ) : null}
-                </Link>
+                <MagneticNavItem key={item.href} strength={0.3} maxOffset={7}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? "text-[#F4F5F3]"
+                        : "text-[#969B99] hover:text-[#F4F5F3]"
+                    }`}
+                  >
+                    {item.label}
+                    {active ? (
+                      <motion.span
+                        layoutId={
+                          prefersReduced ? undefined : "nav-active-pill"
+                        }
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 32,
+                        }}
+                        className="absolute right-2.5 bottom-0.5 left-2.5 h-[2px] bg-[#C5F467]"
+                      />
+                    ) : null}
+                  </Link>
+                </MagneticNavItem>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/contact"
-              className="hidden items-center gap-1.5 rounded-sm border border-[#C5F467]/40 bg-[#C5F467]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#C5F467] transition-colors hover:bg-[#C5F467] hover:text-[#08090A] sm:inline-flex"
+            <MagneticNavItem
+              strength={0.28}
+              maxOffset={6}
+              className="hidden sm:inline-flex"
             >
-              <span>Hire / Connect</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#C5F467]/40 bg-[#C5F467]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#C5F467] transition-colors hover:bg-[#C5F467] hover:text-[#08090A]"
+              >
+                <span>Hire / Connect</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </MagneticNavItem>
 
             <button
               type="button"
@@ -162,7 +231,9 @@ export function SiteHeader() {
                       onClick={() => setOpenForPath(null)}
                       aria-current={active ? "page" : undefined}
                       className={`flex min-h-[48px] items-center justify-between py-3.5 text-base font-medium transition-colors active:bg-[#101214] ${
-                        active ? "text-[#C5F467]" : "text-[#F4F5F3] hover:text-[#C5F467]"
+                        active
+                          ? "text-[#C5F467]"
+                          : "text-[#F4F5F3] hover:text-[#C5F467]"
                       }`}
                     >
                       <span className="flex items-center gap-3">

@@ -5,6 +5,7 @@ import { VERIFIED_SKILLS } from "@/data/skills";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import { PageEnter, Reveal } from "@/components/motion/MotionPrimitives";
 import { ResumeActions } from "@/components/resume/ResumeActions";
+import { ResumeAttendiqEntry } from "@/components/resume/ResumeAttendiqEntry";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -306,13 +307,13 @@ export default function ResumePage() {
                 <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-neutral-700 sm:text-sm">
                   <li>
                     Independent Project Development: Designing end-to-end
-                    software prototypes, API routing concepts, and automation
-                    workflows.
+                    software prototypes, web experiences, API routing concepts,
+                    and occasional local-shop solutions.
                   </li>
                   <li>
-                    Academic Practicals: Implementing core algorithms and data
-                    structures in C, C++, and Java alongside relational database
-                    modeling.
+                    Academic Practicals &amp; Coding Practice: Implementing core
+                    algorithms and data structures in C, C++, and Java alongside
+                    relational database modeling and LeetCode problem solving.
                   </li>
                 </ul>
               </section>
