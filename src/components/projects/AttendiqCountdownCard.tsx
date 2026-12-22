@@ -19,6 +19,26 @@ function pad(value: number): string {
 export function AttendiqCountdownCard() {
   const [nowMs, setNowMs] = useState<number | null>(null);
   const wasRevealedRef = useRef<boolean | null>(null);
+  const countdownRef = useRef<HTMLDivElement>(null);
+  const isVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const el = countdownRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisibleRef.current = Boolean(entry?.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => {
+      isVisibleRef.current = false;
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const sync = (playTick: boolean) => {
@@ -26,9 +46,20 @@ export function AttendiqCountdownCard() {
       setNowMs(now);
       const current = getCountdownParts(now);
 
+      const pageVisible =
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible";
+
       if (wasRevealedRef.current === false && current.isRevealed) {
-        emitSoundEvent("unlock");
-      } else if (playTick && !current.isRevealed) {
+        if (isVisibleRef.current && pageVisible) {
+          emitSoundEvent("unlock");
+        }
+      } else if (
+        playTick &&
+        !current.isRevealed &&
+        isVisibleRef.current &&
+        pageVisible
+      ) {
         emitSoundEvent("tick");
       }
       wasRevealedRef.current = current.isRevealed;
@@ -99,6 +130,7 @@ export function AttendiqCountdownCard() {
 
               {/* Live countdown strip */}
               <div
+                ref={countdownRef}
                 aria-label={`Countdown to ${ATTENDIQ_REVEAL_LABEL}`}
                 className="mt-6 grid grid-cols-4 gap-2 sm:gap-3"
               >

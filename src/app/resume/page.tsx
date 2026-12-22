@@ -174,7 +174,15 @@ export default function ResumePage() {
                       Higher Secondary Education (Class 12)
                     </span>
                     <span className="font-mono text-xs text-neutral-600">
-                      {PROFILE.education.class12Board} Board
+                      {PROFILE.education.class12Board} Board · 62.20%
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-neutral-700 sm:text-sm">
+                    <span className="font-semibold text-neutral-950">
+                      Secondary Education (Class 10)
+                    </span>
+                    <span className="font-mono text-xs text-neutral-600">
+                      ICSE Board · 78.98%
                     </span>
                   </div>
                 </div>
@@ -200,7 +208,7 @@ export default function ResumePage() {
               {/* Projects */}
               <section className="mt-6">
                 <h3 className="border-b border-neutral-300 pb-1 font-mono text-xs font-bold tracking-[0.16em] text-neutral-900 uppercase">
-                  Projects (In Development)
+                  Projects
                 </h3>
                 <div className="mt-3 space-y-3.5 text-sm">
                   {PROJECTS.map((project) => (
@@ -216,14 +224,45 @@ export default function ResumePage() {
                       <p className="mt-1 text-xs leading-relaxed text-neutral-700 sm:text-sm">
                         {project.tagline}
                       </p>
-                      {project.technologies.length > 0 ? (
-                        <p className="mt-1 font-mono text-[11px] text-neutral-600">
-                          Stack:{" "}
-                          {project.technologies.map((t) => t.name).join(" · ")}
-                        </p>
-                      ) : null}
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-neutral-600">
+                        {project.technologies.length > 0 ? (
+                          <span>
+                            Stack:{" "}
+                            {project.technologies.map((t) => t.name).join(" · ")}
+                          </span>
+                        ) : null}
+                        {project.repositoryUrl ? (
+                          <a
+                            href={project.repositoryUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+                          >
+                            {project.repositoryUrl.replace("https://", "")}
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
                   ))}
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-semibold text-neutral-950">
+                        ATTENDIQ — Intelligent Academic Attendance &amp;
+                        Productivity System
+                      </p>
+                      <span className="font-mono text-[11px] font-semibold text-neutral-600">
+                        UPCOMING · 8 MAR 2027
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-700 sm:text-sm">
+                      Planned major academic Android mobile application designed
+                      to digitize attendance tracking and academic analytics in
+                      seven development phases.
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-neutral-600">
+                      Planned Stack: Flutter · Dart · Python · REST API
+                    </p>
+                  </div>
                 </div>
               </section>
 

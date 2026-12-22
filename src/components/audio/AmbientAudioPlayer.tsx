@@ -162,53 +162,32 @@ export function AmbientAudioPlayer() {
     overtone.stop(now + duration + 0.05);
   }, []);
 
-  // Acoustic water-droplet-in-pond synthesis (reduced by 20% amplitude per user request)
-  const triggerDropletSound = useCallback(
+  // Ultra-short subtle micro-tap click SFX (no long droplet or echo tail)
+  const triggerTapClickSound = useCallback(
     (engine: AudioEngine, isInteractive: boolean) => {
       if (engine.isDisposed || engine.ctx.state !== "running" || isMutedRef.current) {
         return;
       }
-      const { ctx, sfxGain, sfxDelaySend } = engine;
+      const { ctx, sfxGain } = engine;
       const now = ctx.currentTime;
 
-      const baseFreq = (isInteractive ? 620 : 510) * (0.92 + Math.random() * 0.16);
-      const endFreq = baseFreq * (isInteractive ? 2.45 : 2.15);
-
-      const dropOsc = ctx.createOscillator();
-      const dropGain = ctx.createGain();
-      dropOsc.type = "sine";
-      dropOsc.frequency.setValueAtTime(baseFreq, now);
-      dropOsc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.068);
-
-      // 20% quieter than previous 0.17 / 0.12 -> 0.136 / 0.096
-      dropGain.gain.setValueAtTime(0.0001, now);
-      dropGain.gain.linearRampToValueAtTime(
-        isInteractive ? 0.136 : 0.096,
-        now + 0.007
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isInteractive ? 680 : 520, now);
+      osc.frequency.exponentialRampToValueAtTime(
+        isInteractive ? 360 : 280,
+        now + 0.016
       );
-      dropGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125);
 
-      dropOsc.connect(dropGain);
-      dropGain.connect(sfxGain);
-      dropGain.connect(sfxDelaySend);
-      dropOsc.start(now);
-      dropOsc.stop(now + 0.14);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(isInteractive ? 0.042 : 0.028, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
 
-      // Soft water surface impact body (20% quieter: 0.075 -> 0.06)
-      const thumpOsc = ctx.createOscillator();
-      const thumpGain = ctx.createGain();
-      thumpOsc.type = "sine";
-      thumpOsc.frequency.setValueAtTime(195, now);
-      thumpOsc.frequency.exponentialRampToValueAtTime(88, now + 0.032);
-
-      thumpGain.gain.setValueAtTime(0.0001, now);
-      thumpGain.gain.linearRampToValueAtTime(0.06, now + 0.003);
-      thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-
-      thumpOsc.connect(thumpGain);
-      thumpGain.connect(sfxGain);
-      thumpOsc.start(now);
-      thumpOsc.stop(now + 0.045);
+      osc.connect(gain);
+      gain.connect(sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.024);
     },
     []
   );
@@ -651,7 +630,7 @@ export function AmbientAudioPlayer() {
       }
 
       const isInteractive = Boolean(el?.closest(INTERACTIVE_SELECTOR));
-      triggerDropletSound(engine, isInteractive);
+      triggerTapClickSound(engine, isInteractive);
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -689,7 +668,7 @@ export function AmbientAudioPlayer() {
       });
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [ensureEngine, startPlayback, triggerDropletSound, triggerUiSound]);
+  }, [ensureEngine, startPlayback, triggerTapClickSound, triggerUiSound]);
 
   // Clean up Web Audio resources on unmount
   useEffect(() => {
@@ -751,7 +730,7 @@ export function AmbientAudioPlayer() {
           {isMuted
             ? "Sound Off (Muted)"
             : activeVisual
-            ? "Ambient + Pond SFX"
+            ? "Ambient + UI SFX"
             : hasInteracted
             ? "Music Paused · SFX On"
             : "Auto-starts on tap"}
