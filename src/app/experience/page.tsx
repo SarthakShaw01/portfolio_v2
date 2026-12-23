@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info, Store } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { PageHeader } from "@/components/ui/SectionHeading";
+import { SwiftCraftCard } from "@/components/projects/SwiftCraftCard";
+import { ExperienceTracks } from "@/components/experience/ExperienceTracks";
 import { PageEnter, Reveal } from "@/components/motion/MotionPrimitives";
-import { ExperienceTracksClient } from "@/components/experience/ExperienceTracksClient";
 
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Independent project engineering, academic practicals, technical exploration, and occasional side venture SwiftCraft Studios by Sarthak Shaw.",
+    "Independent software builds, SwiftCraft Studios side venture, B.Tech CSBS academic practicals, and LeetCode problem solving by Sarthak Shaw.",
   alternates: { canonical: "/experience" },
 };
 
@@ -19,7 +20,7 @@ export default function ExperiencePage() {
       <PageHeader
         eyebrow="04 / EXPERIENCE"
         title="Hands-on engineering & technical exploration."
-        description="I am currently a 2nd-year B.Tech student seeking my first formal industry internship. Below is an accurate record of my independent builds, academic practical work, technical exploration, and occasional side initiative."
+        description="I am currently a 2nd-year B.Tech student seeking my first formal industry internship. Below is an accurate record of my independent builds, occasional side venture, academic practical work, and self-directed exploration."
         badge={PROFILE.availability}
       />
 
@@ -37,16 +38,27 @@ export default function ExperiencePage() {
                   Transparency Note — Internship Readiness
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#969B99] sm:text-base">
-                  I have not held formal corporate employment yet. The tracks
-                  below represent independent personal engineering, academic lab
-                  work, technical exploration, and an occasional local-business
-                  side hustle (SwiftCraft Studios) rather than prior formal jobs.
+                  I have not held formal corporate employment yet. All tracks
+                  below represent independent personal engineering, an occasional
+                  local-business side initiative (SwiftCraft Studios), academic
+                  lab work, and active technical exploration rather than prior
+                  corporate jobs.
                 </p>
               </div>
             </div>
           </Reveal>
 
-          <ExperienceTracksClient />
+          <ExperienceTracks />
+
+          <Reveal y={14}>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#C5F467] uppercase">
+                <Store className="h-4 w-4" aria-hidden="true" />
+                <span>Side Initiative Details</span>
+              </div>
+              <SwiftCraftCard />
+            </div>
+          </Reveal>
 
           <Reveal y={14}>
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#282D2B] bg-[#101214] p-6">

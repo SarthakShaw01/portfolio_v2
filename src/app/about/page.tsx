@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Compass, Cpu, GraduationCap, Shield } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Cpu,
+  GraduationCap,
+  Shield,
+} from "lucide-react";
 import { PROFILE } from "@/data/profile";
-import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
+import { LeetCodeIcon } from "@/components/ui/SocialIcons";
 import { PageHeader } from "@/components/ui/SectionHeading";
 import {
   PageEnter,
@@ -81,35 +88,6 @@ export default function AboutPage() {
                       2nd Year CSBS
                     </span>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#282D2B] pt-4">
-                    <a
-                      href={PROFILE.socials.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#282D2B] bg-[#08090A] px-2.5 py-1 font-mono text-[11px] text-[#969B99] transition-colors hover:border-[#C5F467] hover:text-[#F4F5F3]"
-                    >
-                      <GitHubIcon className="h-3.5 w-3.5 text-[#C5F467]" />
-                      <span>GitHub</span>
-                    </a>
-                    <a
-                      href={PROFILE.socials.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#282D2B] bg-[#08090A] px-2.5 py-1 font-mono text-[11px] text-[#969B99] transition-colors hover:border-[#C5F467] hover:text-[#F4F5F3]"
-                    >
-                      <LinkedInIcon className="h-3.5 w-3.5 text-[#C5F467]" />
-                      <span>LinkedIn</span>
-                    </a>
-                    <a
-                      href={PROFILE.socials.leetcode}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#282D2B] bg-[#08090A] px-2.5 py-1 font-mono text-[11px] text-[#969B99] transition-colors hover:border-[#C5F467] hover:text-[#F4F5F3]"
-                    >
-                      <LeetCodeIcon className="h-3.5 w-3.5 text-[#C5F467]" />
-                      <span>LeetCode</span>
-                    </a>
-                  </div>
                 </div>
               </div>
             </Reveal>
@@ -131,24 +109,14 @@ export default function AboutPage() {
             <Reveal y={16} delay={0.08}>
               <div className="obsidian-surface rounded-sm p-6">
                 <h2 className="font-mono text-xs tracking-[0.16em] text-[#C5F467] uppercase">
-                  Career Objective &amp; Current Focus
+                  Career Objective
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#969B99] sm:text-base">
                   My near-term objective is to contribute to a software
                   engineering or product development team through an internship
                   where I can write production code, learn from experienced
                   engineers, and continue building reliable applications across
-                  software, web, and AI-assisted systems. Alongside academics
-                  (ICSE 78.98% → CBSE 62.20% → B.Tech CSBS), I occasionally
-                  build websites and automations for local businesses under{" "}
-                  <Link
-                    href="/projects/swiftcraft-studios"
-                    className="inline-flex items-center gap-0.5 text-[#C5F467] hover:underline"
-                  >
-                    <span>SwiftCraft Studios</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                  .
+                  software and AI-assisted systems.
                 </p>
               </div>
             </Reveal>
@@ -171,6 +139,16 @@ export default function AboutPage() {
                 >
                   Explore Verified Skills
                 </Link>
+                <a
+                  href={PROFILE.socials.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#282D2B] bg-[#101214] px-4 py-3 font-mono text-xs font-medium text-[#F4F5F3] transition-colors hover:border-[#C5F467] hover:text-[#C5F467]"
+                >
+                  <LeetCodeIcon className="h-4 w-4 text-[#C5F467]" />
+                  <span>LeetCode / {PROFILE.leetcodeHandle}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                </a>
               </div>
             </Reveal>
           </div>

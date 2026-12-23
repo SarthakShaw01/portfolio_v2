@@ -19,7 +19,7 @@ import {
   EducationTimeline,
   type EducationMilestone,
 } from "@/components/education/EducationTimeline";
-import { EducationAcademicHighlights } from "@/components/education/EducationAcademicHighlights";
+import { EducationHighlightsGrid } from "@/components/education/EducationHighlightsGrid";
 
 export const metadata: Metadata = {
   title: "Education",
@@ -206,7 +206,7 @@ export default function EducationPage() {
             </h2>
           </Reveal>
 
-          <EducationAcademicHighlights />
+          <EducationHighlightsGrid />
         </div>
       </section>
     </PageEnter>

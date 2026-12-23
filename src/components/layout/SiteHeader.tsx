@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
+  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -14,63 +15,11 @@ import {
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
 import { emitSoundEvent } from "@/lib/soundEffects";
+import { MagneticWrap } from "@/components/motion/MotionPrimitives";
 
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function MagneticNavItem({
-  children,
-  strength = 0.28,
-  maxOffset = 7,
-  className = "",
-}: {
-  children: ReactNode;
-  strength?: number;
-  maxOffset?: number;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const springX = useSpring(x, { stiffness: 320, damping: 20, mass: 0.45 });
-  const springY = useSpring(y, { stiffness: 320, damping: 20, mass: 0.45 });
-
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (prefersReduced) return;
-    if (
-      typeof window !== "undefined" &&
-      !window.matchMedia("(pointer: fine)").matches
-    ) {
-      return;
-    }
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
-    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
-    x.set(Math.max(-maxOffset, Math.min(maxOffset, dx)));
-    y.set(Math.max(-maxOffset, Math.min(maxOffset, dy)));
-  }
-
-  function handleMouseLeave() {
-    x.set(0);
-    y.set(0);
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={prefersReduced ? undefined : { x: springX, y: springY }}
-      className={`inline-flex ${className}`}
-    >
-      {children}
-    </motion.div>
-  );
 }
 
 export function SiteHeader() {
@@ -84,6 +33,38 @@ export function SiteHeader() {
     damping: 32,
     restDelta: 0.001,
   });
+
+  // Subtle magnetic cursor tracking across the desktop navbar track
+  const navRef = useRef<HTMLElement>(null);
+  const navShiftX = useMotionValue(0);
+  const navShiftY = useMotionValue(0);
+  const spotX = useMotionValue(50);
+  const spotY = useMotionValue(50);
+
+  const smoothNavX = useSpring(navShiftX, { stiffness: 220, damping: 24, mass: 0.6 });
+  const smoothNavY = useSpring(navShiftY, { stiffness: 220, damping: 24, mass: 0.6 });
+  const smoothSpotX = useSpring(spotX, { stiffness: 180, damping: 24 });
+  const smoothSpotY = useSpring(spotY, { stiffness: 180, damping: 24 });
+  const navGlow = useMotionTemplate`radial-gradient(240px circle at ${smoothSpotX}% ${smoothSpotY}%, rgba(197, 244, 103, 0.11), transparent 70%)`;
+
+  function handleNavPointerMove(e: React.PointerEvent<HTMLElement>) {
+    if (prefersReduced || e.pointerType !== "mouse") return;
+    const rect = navRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+
+    const relX = (e.clientX - rect.left) / rect.width;
+    const relY = (e.clientY - rect.top) / rect.height;
+
+    spotX.set(relX * 100);
+    spotY.set(relY * 100);
+    navShiftX.set((relX - 0.5) * 10);
+    navShiftY.set((relY - 0.5) * 4);
+  }
+
+  function handleNavPointerLeave() {
+    navShiftX.set(0);
+    navShiftY.set(0);
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -105,7 +86,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 border-b border-[#282D2B] bg-[#08090A]/88 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <MagneticNavItem strength={0.25} maxOffset={6}>
+          <MagneticWrap strength={0.28}>
             <Link
               href="/"
               className="group inline-flex shrink-0 items-center gap-2.5 text-[#F4F5F3]"
@@ -118,17 +99,25 @@ export function SiteHeader() {
                 SARTHAK<span className="text-[#C5F467]">.</span>
               </span>
             </Link>
-          </MagneticNavItem>
+          </MagneticWrap>
 
           {/* Desktop navigation with magnetic cursor pull */}
-          <nav
+          <motion.nav
+            ref={navRef}
             aria-label="Primary navigation"
-            className="hidden items-center gap-0.5 lg:flex"
+            onPointerMove={handleNavPointerMove}
+            onPointerLeave={handleNavPointerLeave}
+            style={
+              prefersReduced
+                ? undefined
+                : { x: smoothNavX, y: smoothNavY, backgroundImage: navGlow }
+            }
+            className="hidden items-center gap-0.5 rounded-sm px-1.5 py-1 lg:flex"
           >
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(pathname, item.href);
               return (
-                <MagneticNavItem key={item.href} strength={0.3} maxOffset={7}>
+                <MagneticWrap key={item.href} strength={0.32}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
@@ -141,9 +130,7 @@ export function SiteHeader() {
                     {item.label}
                     {active ? (
                       <motion.span
-                        layoutId={
-                          prefersReduced ? undefined : "nav-active-pill"
-                        }
+                        layoutId={prefersReduced ? undefined : "nav-active-pill"}
                         transition={{
                           type: "spring",
                           stiffness: 380,
@@ -153,17 +140,13 @@ export function SiteHeader() {
                       />
                     ) : null}
                   </Link>
-                </MagneticNavItem>
+                </MagneticWrap>
               );
             })}
-          </nav>
+          </motion.nav>
 
           <div className="flex items-center gap-2.5">
-            <MagneticNavItem
-              strength={0.28}
-              maxOffset={6}
-              className="hidden sm:inline-flex"
-            >
+            <MagneticWrap strength={0.3} className="hidden sm:inline-flex">
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-1.5 rounded-sm border border-[#C5F467]/40 bg-[#C5F467]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#C5F467] transition-colors hover:bg-[#C5F467] hover:text-[#08090A]"
@@ -171,7 +154,7 @@ export function SiteHeader() {
                 <span>Hire / Connect</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-            </MagneticNavItem>
+            </MagneticWrap>
 
             <button
               type="button"

@@ -339,10 +339,10 @@ doc
 // Independent Engineering & Learning
 sectionHeading("Hands-On Learning & Engineering Practice");
 bullet(
-  "Independent Project Development: Designing end-to-end software prototypes, API routing concepts, and automation workflows."
+  "Independent Engineering: Building personal web, AI, and hardware prototypes alongside occasional local-shop digital solutions via SwiftCraft Studios."
 );
 bullet(
-  "Academic Practicals: Implementing core algorithms and data structures in C, C++, and Java alongside relational database modeling."
+  "Academic Practicals & DSA: Implementing core algorithms and data structures in C, C++, and Java alongside LeetCode problem solving (SarthakShaw07) and database modeling."
 );
 
 // Extracurricular

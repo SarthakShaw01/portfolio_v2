@@ -53,8 +53,8 @@ export default function HomePage() {
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <SectionHeading
               label="01 / SELECTED WORK"
-              title="Projects in active development."
-              description="Practical software, AI, and business-automation builds I am engineering to turn classroom theory into real systems."
+              title="Shipped systems & active builds."
+              description="Live web engineering, AI/IoT prototypes, upcoming academic software, and occasional local-business solutions."
             />
             <Link
               href="/projects"

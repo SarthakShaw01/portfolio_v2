@@ -6,31 +6,31 @@ import {
   Award,
   CalendarClock,
   FolderGit2,
+  Smartphone,
   Sparkles,
-  Store,
 } from "lucide-react";
+import { useAttendiqRevealed } from "@/lib/useAttendiqRevealed";
 import { ATTENDIQ_REVEAL_TIME_LABEL } from "@/data/upcomingProject";
-import { useAttendiqReveal } from "@/hooks/useAttendiqReveal";
 import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/motion/MotionPrimitives";
 
-export function EducationAcademicHighlights() {
-  const isRevealed = useAttendiqReveal();
+export function EducationHighlightsGrid() {
+  const attendiqRevealed = useAttendiqRevealed();
 
   const highlights = [
     {
-      category: isRevealed
-        ? "Relevant Academic Project · In Development"
+      category: attendiqRevealed
+        ? "Major Academic Project · In Development"
         : "Relevant Academic Project · Upcoming",
       title: "ATTENDIQ — Intelligent Academic Attendance & Productivity System",
-      detail: isRevealed
-        ? `Major Android mobile application (Flutter, Dart & Python) actively in phase-wise development (kicked off ${ATTENDIQ_REVEAL_TIME_LABEL}).`
+      detail: attendiqRevealed
+        ? "Major Android mobile application (Flutter, Dart & Python) actively progressing through its seven-phase development roadmap."
         : `Major Android mobile application (Flutter, Dart & Python) scheduled for development kickoff on ${ATTENDIQ_REVEAL_TIME_LABEL}.`,
       href: "/projects/attendiq",
-      linkLabel: isRevealed ? "Inspect Project" : "View Countdown",
-      icon: CalendarClock,
+      linkLabel: attendiqRevealed ? "Inspect Project" : "View Countdown",
+      icon: attendiqRevealed ? Smartphone : CalendarClock,
     },
     {
       category: "Active Personal Engineering",
@@ -42,12 +42,12 @@ export function EducationAcademicHighlights() {
       icon: FolderGit2,
     },
     {
-      category: "Verified Extracurricular & Side Initiative",
-      title: "Shotokan Karate (Black Belt) · SwiftCraft Studios",
+      category: "Verified Extracurricular",
+      title: "Shotokan Karate — Black Belt",
       detail:
-        "Long-term martial arts discipline supporting engineering focus alongside occasional local-shop web & automation builds.",
+        "Long-term martial arts discipline supporting consistency, focus, and structured execution in engineering study.",
       href: "/achievements",
-      linkLabel: "View Achievements",
+      linkLabel: "View Achievement",
       icon: Award,
     },
     {
@@ -55,16 +55,16 @@ export function EducationAcademicHighlights() {
       title: "Structured Record — Ready for Verified Entries",
       detail:
         "Technical workshops, developer community events, certifications, and competition outcomes will be added here as completed.",
-      href: "/projects/swiftcraft-studios",
-      linkLabel: "Inspect SwiftCraft Studios",
-      icon: Store,
+      href: null,
+      linkLabel: null,
+      icon: Sparkles,
     },
   ] as const;
 
   return (
     <StaggerContainer className="mt-8 grid gap-4 md:grid-cols-2">
       {highlights.map((item) => {
-        const Icon = item.icon ?? Sparkles;
+        const Icon = item.icon;
         return (
           <StaggerItem key={item.title}>
             <article className="obsidian-surface flex h-full flex-col justify-between rounded-sm p-5 transition-colors hover:border-[#373e3b] sm:p-6">
@@ -86,18 +86,20 @@ export function EducationAcademicHighlights() {
                 </p>
               </div>
 
-              <div className="mt-4 border-t border-[#282D2B] pt-3.5">
-                <Link
-                  href={item.href}
-                  className="group inline-flex items-center gap-1.5 font-mono text-xs text-[#C5F467] hover:underline"
-                >
-                  <span>{item.linkLabel}</span>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
+              {item.href && item.linkLabel ? (
+                <div className="mt-4 border-t border-[#282D2B] pt-3.5">
+                  <Link
+                    href={item.href}
+                    className="group inline-flex items-center gap-1.5 font-mono text-xs text-[#C5F467] hover:underline"
+                  >
+                    <span>{item.linkLabel}</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              ) : null}
             </article>
           </StaggerItem>
         );
